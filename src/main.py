@@ -1,10 +1,10 @@
 # -*- coding: utf-8 -*-
-
-# unzip the best.pt file
-!unzip best.pt
-
-#Load your trained YOLO model
-model = YOLO("best.pt")  # Upload best.pt to Colab first
+import os
+import cv2
+import numpy as np
+import gradio as gr
+from scipy.io.wavfile import write
+from ultralytics import YOLO
 
 # Generate a beep sound (saved as beep.wav)
 def generate_beep(filename="beep.wav", freq=600, duration=0.4, rate=44100):
@@ -12,10 +12,7 @@ def generate_beep(filename="beep.wav", freq=600, duration=0.4, rate=44100):
     data = 0.5 * np.sin(2 * np.pi * freq * t)
     write(filename, rate, data.astype(np.float32))
 
-generate_beep()
-
-# Detection logic
-def detect_dents(image):
+def detect_dents(image, model):
     results = model(image)
     img = results[0].orig_img.copy()
 
@@ -34,7 +31,8 @@ def detect_dents(image):
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (255, 0, 0), 2)
 
     if dent_detected:
-        display(Audio("beep.wav", autoplay=True))
+        # Note: IPYTHON Audio display is removed for compatibility with Gradio
+        pass
     else:
         # If no dent, show "PASS" message on image
         cv2.putText(img, "PASS", (30, 60), cv2.FONT_HERSHEY_SIMPLEX,
@@ -42,14 +40,22 @@ def detect_dents(image):
 
     return cv2.cvtColor(img, cv2.COLOR_BGR2RGB)
 
-# Launch Gradio UI
-gr.Interface(
-    fn=detect_dents,
-    inputs=gr.Image(type="numpy", label="Upload Car Image"),
-    outputs=gr.Image(label="Result"),
-    title="🚗 Car Dent Detector",
-    description="Get a beep and bounding box if dent is detected. If no dent, see 'PASS' message."
-).launch(share=True)
+def main():
+    model_path = os.path.join(os.path.dirname(__file__), "..", "models", "best.pt")
+    model = YOLO(model_path)
+    generate_beep()
 
+    def process_image(image):
+        return detect_dents(image, model)
 
+    # Launch Gradio UI
+    gr.Interface(
+        fn=process_image,
+        inputs=gr.Image(type="numpy", label="Upload Car Image"),
+        outputs=gr.Image(label="Result"),
+        title="🚗 Car Dent Detector",
+        description="Get a beep and bounding box if dent is detected. If no dent, see 'PASS' message."
+    ).launch(share=True)
 
+if __name__ == "__main__":
+    main()
