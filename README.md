@@ -27,39 +27,31 @@ cd car-dent-detector
 ### 2. Download and Extract the Model
 
 * Download the pre-trained model file: `best.pt.zip`
-* Unzip it inside the project folder:
+* Unzip it inside the `models` folder:
 
 ```bash
-unzip best.pt.zip
+unzip best.pt.zip -d models/
 ```
 
-Make sure `best.pt` is now in the root directory or in the correct model path used in the code.
+Make sure `best.pt` is inside the `models` directory.
 
 ### 3. Install Dependencies
 
-Ensure you have Python 3.8+ and install the required packages:
+Ensure you have Python 3.8+ and install the required packages using the requirements.txt:
 
 ```bash
-!pip install ultralytics gradio opencv-python-headless scipy --quiet
-
-from ultralytics import YOLO
-import gradio as gr
-import cv2
-import numpy as np
-from scipy.io.wavfile import write
-from IPython.display import Audio, display
+pip install -r requirements.txt
 ```
 
+### 4. Run the Application
 
-### 4. Run the Main Script
-
-To detect dents in an image, simply run:
+To start the Gradio UI application and detect dents:
 
 ```bash
-main.py --source path/to/your/image.jpg
+python src/main.py
 ```
 
-The output image with detected dents will be saved in the `runs/` folder.
+This will launch a web interface where you can upload car images.
 
 ---
 
@@ -76,8 +68,10 @@ The output image with detected dents will be saved in the `runs/` folder.
 ```
 car-dent-detector/
 │
-├── main.py                  # Main detection script
-├── best.pt                  # Pre-trained model (after unzipping)
+├── src/
+│   └── main.py              # Main detection script
+├── models/
+│   └── best.pt              # Pre-trained model (after unzipping)
 ├── requirements.txt         # Dependencies
 ├── runs/                    # Output images with results
 └── README.md                # Project documentation
