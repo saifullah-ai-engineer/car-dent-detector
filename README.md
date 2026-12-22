@@ -13,6 +13,22 @@ An AI-powered tool that detects and classifies dents on car images using compute
 
 ---
 
+## How it works
+
+```mermaid
+flowchart LR
+    A["You upload a photo of a car"] --> B["The trained AI model looks over the photo"]
+    B --> C{"Did it find a dent?"}
+    C -->|Yes| D["Each dent gets a box and a label on the photo, and a beep sounds"]
+    C -->|No| E["The photo comes back marked PASS"]
+    D --> F["You see the marked photo as the result"]
+    E --> F
+```
+
+In short: give it a car photo, and it shows you where the dents are, or tells you the car looks clean.
+
+---
+
 ## 🚀 How to Run the Project
 
 Follow these simple steps to get started:
